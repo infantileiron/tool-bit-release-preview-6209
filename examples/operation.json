@@ -1,0 +1,8 @@
+{
+  "command": "change-seats",
+  "payload": {
+    "lesson_id": "cnc-monday",
+    "seats": 2
+  },
+  "expected_generation": 1
+}
