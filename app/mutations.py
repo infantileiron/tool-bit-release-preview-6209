@@ -6,7 +6,7 @@ from app.inventory import change_number, ingest, rows_at_head, snapshot_digest
 from app.jsoncodec import dump, object_value, text
 from app.policies import get, stage
 from app.releases import publish, require_generation
-from app.search import context_for, execute
+from app.search import context_for
 
 
 def operate(db, actor, command, payload, expected):
@@ -53,12 +53,16 @@ def operate(db, actor, command, payload, expected):
         if revision != current["revision"]:
             actor.require("publish")
     if events or revision != current["revision"]:
-        # Validate supported query shapes before atomic mutation publication.
-        from app.domain.contracts import DEMOS
-        updated = [row[2] for row in rows_at_head(db)]
-        policy = get(db, revision)
-        for query, _ in DEMOS:
-            execute(query, updated, policy, context_for(actor, current, query))
+        # The same release gate as a manual publish: default cases always run, and a business
+        # operation cannot slip a regression, a failed sample or a broken reviewed word through.
+        from app import release_checks
+        report = release_checks.assess(db, actor, revision, None)
+        if report["blocking"]:
+            raise Conflict("Business operation failed release checks", details={
+                "verdict": report["verdict"], "matched": report["matched"], "total": report["total"],
+                "regressions": report["regressions"], "failures": report["failures"],
+                "reviewed_terms_failed": report["reviewed_terms_failed"], "summary": report["summary"],
+            })
         current = publish(db, revision, expected, actor.name)
     response = object_value(result.get("response", {}), "operation response")
     dump(response)

@@ -26,8 +26,8 @@ def gate(row, attributes, completed):
     return None
 
 
-def evaluate(query, records, policy, context):
-    attributes, completed, limit, weights, unknown, evidence = parse(query, policy, vocabulary(records))
+def evaluate(query, records, policy, context, limit=None):
+    attributes, completed, parsed_limit, weights, unknown, evidence = parse(query, policy, vocabulary(records))
     blocked, items = {}, []
     for row in lessons(records):
         matched = sorted(set(row["terms"]) & weights.keys())
@@ -42,6 +42,7 @@ def evaluate(query, records, policy, context):
             "matched_intents": matched, "day": row["day"], "minute": row["minute"], "seats": row["seats"],
         })
     items.sort(key=lambda r: (-r["score"], r["day"], r["minute"], r["id"]))
-    return {"items": items[:limit], "metadata": {
+    shown = parsed_limit if limit is None else limit
+    return {"items": items[:shown], "metadata": {
         "attributes": attributes, "intent_evidence": evidence, "unrecognized": unknown, "excluded": blocked,
     }}

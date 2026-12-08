@@ -77,7 +77,16 @@
         "tests/test_releases.py::ReleaseTests.test_publish_compare_and_swap_and_noop_generation",
         "tests/test_releases.py::ReleaseTests.test_rollback_preserves_current_withdrawals_and_record_values",
         "tests/test_releases.py::ReleaseTests.test_publication_checksum_detects_storage_divergence",
-        "tests/test_releases.py::ReleaseTests.test_republication_indexes_the_mutated_document_only_for_new_release"
+        "tests/test_releases.py::ReleaseTests.test_republication_indexes_the_mutated_document_only_for_new_release",
+        "tests/test_preview_release.py::PreviewReleaseTests.test_single_custom_example_cannot_bypass_default_checks",
+        "tests/test_preview_release.py::PreviewReleaseTests.test_fixture_lesson_vanishing_from_bookable_list_is_a_regression",
+        "tests/test_preview_release.py::PreviewReleaseTests.test_first_item_only_change_is_visible_but_not_blocking",
+        "tests/test_preview_release.py::PreviewReleaseTests.test_reviewed_alias_terms_are_assessed_and_visible",
+        "tests/test_preview_release.py::PreviewReleaseTests.test_reviewed_alias_with_unknown_target_fails_before_release",
+        "tests/test_preview_release.py::PreviewReleaseTests.test_report_labels_catalog_and_rule_versions",
+        "tests/test_preview_release.py::PreviewReleaseTests.test_mid_evaluation_catalog_swap_reads_one_snapshot_only",
+        "tests/test_preview_release.py::PreviewReleaseTests.test_replay_does_not_add_terms_or_events",
+        "tests/test_preview_release.py::PreviewCapacityTests.test_twelve_hundred_aliases_preview_latency_and_memory"
       ]
     },
     {
@@ -156,6 +165,30 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "只试一条样例就上线，漏掉默认业务样例的退步",
+      "test": "tests/test_preview_release.py::PreviewReleaseTests.test_single_custom_example_cannot_bypass_default_checks"
+    },
+    {
+      "risk": "首条变化被当成通过而不给人看",
+      "test": "tests/test_preview_release.py::PreviewReleaseTests.test_first_item_only_change_is_visible_but_not_blocking"
+    },
+    {
+      "risk": "目标课从可约列表消失仍上线",
+      "test": "tests/test_preview_release.py::PreviewReleaseTests.test_fixture_lesson_vanishing_from_bookable_list_is_a_regression"
+    },
+    {
+      "risk": "新审叫法指向课册里不存在的词",
+      "test": "tests/test_preview_release.py::PreviewReleaseTests.test_reviewed_alias_with_unknown_target_fails_before_release"
+    },
+    {
+      "risk": "评估中途换版导致报告混用两版",
+      "test": "tests/test_preview_release.py::PreviewReleaseTests.test_mid_evaluation_catalog_swap_reads_one_snapshot_only"
+    },
+    {
+      "risk": "重跑同一评估使叫法数重复增长",
+      "test": "tests/test_preview_release.py::PreviewReleaseTests.test_replay_does_not_add_terms_or_events"
     }
   ]
 }

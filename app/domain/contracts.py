@@ -31,6 +31,7 @@ OTHER_POLICY = {"aliases": {**POLICY["aliases"], "小雕台": "router"}, "maximu
 DEMOS = [
     ({"text": "cncc age:10 date:2026-12-08"}, "cnc-demo"),
     ({"text": "cnc 木件 age:12 date:2026-12-08"}, "cnc-wood"),
+    ({"text": "数控夹具 age:15 date:2026-12-08", "completed": ["intro"]}, "cnc-fixture"),
     ({"text": "fixture age:15 date:2026-12-08", "completed": ["intro"]}, "cnc-fixture"),
     ({"text": "fixture age:12 date:2026-12-08", "completed": ["intro"]}, None),
 ]

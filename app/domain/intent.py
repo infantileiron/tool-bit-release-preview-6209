@@ -1,6 +1,7 @@
 import re
 import unicodedata
 from datetime import date
+from functools import lru_cache
 
 FIELD = re.compile(r"(age|date|after):([^\s]+)")
 TOKEN = re.compile(r"[a-z0-9]+(?:[-'][a-z0-9]+)*|[\u3400-\u9fff]+")
@@ -20,11 +21,10 @@ def lexical(text):
 
 
 def segment(text, aliases):
-    words = sorted((word for word in aliases if any(ord(ch) > 127 for ch in word)), key=lambda w: (-len(w), w))
+    words = _cjk_words(aliases)
     if not words:
         return lexical(text)
-    pattern = "|".join(re.escape(word) for word in words)
-    chunks = re.split(f"({pattern})", text)
+    chunks = _chunk_pattern(words).split(text)
     output = []
     for chunk in chunks:
         if chunk in aliases:
@@ -34,6 +34,17 @@ def segment(text, aliases):
             chunk = chunk.replace(stop, " ")
         output.extend(lexical(chunk))
     return output
+
+
+def _cjk_words(aliases):
+    return tuple(sorted((word for word in aliases if any(ord(ch) > 127 for ch in word)),
+                        key=lambda w: (-len(w), w)))
+
+
+@lru_cache(maxsize=4)
+def _chunk_pattern(words):
+    # Compiling once per alias set keeps a large alias book inside the evaluation latency budget.
+    return re.compile("(" + "|".join(re.escape(word) for word in words) + ")")
 
 
 def distance(a, b, limit):

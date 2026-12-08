@@ -11,11 +11,11 @@ class PolicyTests(CatalogCase):
         reference = self.catalog.search(PREVIEWER, query)["items"]
         top = reference[0]["id"] if reference else None
         preview = self.catalog.preview(PREVIEWER, {"examples": [[query, top], [query, "intentionally-wrong"]]})
-        self.assertEqual(preview["total"], 2)
-        self.assertEqual(preview["matched"], 1)
-        actual = self.catalog.search(VIEWER, query)
-        self.assertEqual(preview["checksum"], actual["snapshot"])
-        self.assertEqual(actual["generation"], generation)
+        # Default business checks always run; requested cases are appended on top of them.
+        self.assertEqual(preview["total"], len(DEMOS) + 2)
+        self.assertEqual(preview["matched"], len(DEMOS) + 1)
+        self.assertEqual(preview["checksum"], self.catalog.search(VIEWER, query)["snapshot"])
+        self.assertEqual(self.catalog.search(VIEWER, query)["generation"], generation)
 
     def test_editor_can_stage_but_cannot_publish(self):
         generation = self.seed()
